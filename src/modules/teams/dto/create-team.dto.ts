@@ -1,4 +1,5 @@
 
+import { ApiProperty } from '@nestjs/swagger';
 import { IsString, IsOptional, IsArray, ArrayNotEmpty, IsNumber } from 'class-validator';
 
 export class CreateTeamDto {
@@ -27,4 +28,16 @@ export class TeamResponseDto {
         role: string;
         status: string;
     }[];
+}
+
+
+export class AddMembersDto {
+    @ApiProperty()
+    @IsNumber()
+    team_id: number;
+
+    @ApiProperty({ type: [Number] })
+    @IsArray()
+    @ArrayNotEmpty()
+    membersId: number[];
 }

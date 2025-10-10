@@ -9,8 +9,6 @@ export class HttpExceptionFilter implements ExceptionFilter {
         const request = ctx.getResponse<Request>();
         const status = exception.getStatus();
         const error = exception.getResponse()
-        console.log(status)
-        console.log(exception)
         response.status(status).json({
             status: status,
             message: Array.isArray(exception?.response?.message) ? exception?.response?.message?.join(", ") : exception?.response?.message,

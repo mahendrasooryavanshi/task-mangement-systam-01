@@ -18,6 +18,6 @@ export class LoginResponseDto {
         id: number;
         email: string;
         username?: string;
-        roles?: number; // optional
+        role?: string; // optional
     };
 }

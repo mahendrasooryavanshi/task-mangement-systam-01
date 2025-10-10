@@ -1,11 +1,10 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { User } from './entities/user.entity';
+import { Role, User } from './entities/user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import * as bcrypt from 'bcrypt';
-import { UserResponseDto } from './dto/user-response.dto';
 import { JwtTokenService } from '../jwt/jwt.service';
 
 
@@ -14,7 +13,7 @@ export class UsersService {
   constructor(
     @InjectRepository(User)
     private usersRepository: Repository<User>,
-    private readonly jwtTokenService: JwtTokenService, // ← inject it here
+    private readonly jwtTokenService: JwtTokenService,
   ) { }
 
   async create(createUserDto: CreateUserDto): Promise<any> {
@@ -31,6 +30,11 @@ export class UsersService {
 
     const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
     createUserDto.password = hashedPassword;
+
+    if (!createUserDto.role) {
+      createUserDto.role = Role.USER; // default role
+    }
+    // 2. Create user entity
     const user = this.usersRepository.create(createUserDto);
 
 
@@ -38,9 +42,10 @@ export class UsersService {
     const savedUser = await this.usersRepository.save(user);
 
     // 4. Generate JWT tokens
-    const payload = { userId: savedUser.id, email: savedUser.email, role: savedUser.role };
+    const payload = { userId: savedUser.id, email: savedUser.email, role: savedUser.role, username: savedUser.username };
     const accessToken = this.jwtTokenService.generateAccessToken(payload);
     const refreshToken = this.jwtTokenService.generateRefreshToken(payload);
+
     // 5. Return required fields
     return {
       id: savedUser.id,

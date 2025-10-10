@@ -5,6 +5,7 @@ import { Task } from './entities/task.entity';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { TeamMember } from '../teams/entities/team-member.entity';
+import { User } from '../users/entities/user.entity';
 
 @Injectable()
 export class TasksService {
@@ -13,47 +14,54 @@ export class TasksService {
     private taskRepository: Repository<Task>,
     @InjectRepository(TeamMember)
     private memberRepository: Repository<TeamMember>,
+    @InjectRepository(User)
+    private userRepository: Repository<User>,
   ) { }
 
-  async create(@Body() createDTO: CreateTaskDto, userId: number): Promise<Task> {
-
-    // Create task object 
+  async create(createDTO: CreateTaskDto, userId: number): Promise<Task> {
     if (!createDTO.description) {
       throw new BadRequestException('Task description is required');
     }
-    // 1. Fetch the creator (user who is creating/assigning the task)
-    const creator = await this.memberRepository.findOne({
+
+    // 1. Fetch the creator (the user creating or assigning the task)
+    const creator = await this.userRepository.findOne({
       where: { id: userId },
-      relations: ['team'], // make sure 'team' relation exists
+      relations: ['team'],
+    });
+    console.log(">>>>>>>>>>>11111 ", creator)
+    if (!creator) {
+      throw new NotFoundException('Creator (team member) not found');
+    }
+
+    // 2. Initialize the task with creator info
+    const task: Task = this.taskRepository.create({
+      description: createDTO.description,
+      due_date: createDTO?.due_date || null,
     });
 
-    console.log(creator, 'creator');
-
-    if (!creator) throw new NotFoundException('Creator not found');
-
-    const task: Task = this.taskRepository.create(createDTO as DeepPartial<Task>);
-
-
-    // 2. If an assignee is provided
-    // Assign team member if provided
     if (createDTO.assigneeId) {
-      const member = await this.memberRepository.findOne({ where: { id: createDTO.assigneeId } });
-      if (!member) throw new NotFoundException('Team member not found');
-      task.assigneeId = member;
+      const assignee = await this.memberRepository.findOne({
+        where: { id: createDTO.assigneeId },
+        relations: ['team'],
+      });
+
+      if (!assignee) {
+        throw new NotFoundException('Assignee team member not found');
+      }
+
+      // if (creator.team.id !== assignee.team.id) {
+      //   throw new ForbiddenException(
+      //     'Cannot assign task to a member of another team'
+      //   );
+      // }
+
+      task.assigneeId = assignee;
     }
 
-    if (!task.assigneeId) throw new NotFoundException('Team member not found');
 
-    // 3. Check if assignee is in the same team as creator
-    if (creator.team.id !== task.assigneeId.team.id) {
-      throw new ForbiddenException(
-        'You cannot assign a task to a member of another team'
-      );
-    }
-
-    task.assigneeId = task.assigneeId;
     return await this.taskRepository.save(task);
   }
+
 
   findAll() {
     return this.taskRepository.find({ relations: ['assignee'] });

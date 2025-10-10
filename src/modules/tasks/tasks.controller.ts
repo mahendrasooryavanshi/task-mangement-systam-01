@@ -3,15 +3,19 @@ import { TasksService } from './tasks.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-import { AuthGuard } from '@nestjs/passport';
+import { ApiBearerAuth } from '@nestjs/swagger';
 
+
+
+@UseGuards(JwtAuthGuard)
+@ApiBearerAuth()
 @Controller('tasks')
-@UseGuards(JwtAuthGuard) // ✅ all routes in this controller are protected
 
 export class TasksController {
   constructor(private readonly tasksService: TasksService) { }
 
-
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @Post()
   create(@Body() dto: CreateTaskDto, @Req() req: any) {
     try {
