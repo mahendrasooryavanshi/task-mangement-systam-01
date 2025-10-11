@@ -6,7 +6,6 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { UserStatus } from '../../entity/user.entity';
 
 
-ApiTags('Users')
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) { }

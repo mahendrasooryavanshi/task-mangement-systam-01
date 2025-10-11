@@ -28,6 +28,9 @@ export class Task {
     @Column({ nullable: false })
     status: TaskStatus = TaskStatus.PENDING;
 
+    @ManyToOne(() => User, { eager: true })
+    createdBy: User;
+
     @CreateDateColumn()
     createdAt: Date;
 

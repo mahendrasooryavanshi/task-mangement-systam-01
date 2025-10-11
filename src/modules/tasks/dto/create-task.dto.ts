@@ -6,11 +6,16 @@ export class CreateTaskDto {
     @IsNotEmpty()
     description: string;
 
-    @IsDateString()
-    dueDate: Date;
+    @IsNotEmpty()
+    tittle: string;
 
+    @IsDateString()
+    @IsOptional()
+    dueDate?: Date;
+
+    @IsOptional()
     @IsNumber()
-    assigneeId: string;
+    assigneeId?: string;
 
     @IsOptional()
     @IsEnum(TaskStatus)

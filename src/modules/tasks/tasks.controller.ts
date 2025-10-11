@@ -1,16 +1,22 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req } from '@nestjs/common';
 import { TasksService } from './tasks.service';
 import { CreateTaskDto } from './dto/create-task.dto';
-import { UpdateTaskDto } from './dto/update-task.dto';
-import { ObjectId } from 'mongodb';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
+
+
+// @UseGuards(JwtAuthGuard)
 @Controller('tasks')
 export class TasksController {
   constructor(private readonly tasksService: TasksService) { }
 
+  @UseGuards(JwtAuthGuard)
   @Post()
-  create(@Body() createTaskDto: CreateTaskDto) {
-    return this.tasksService.create(createTaskDto);
+  create(@Body() createTaskDto: CreateTaskDto, @Req() req) {
+    console.log('Authorization header:', req.headers.authorization);
+    console.log("req.user", req.user)
+    console.log(createTaskDto, "createTaskDto")
+    return this.tasksService.create(createTaskDto, req.user._id);
   }
 
   @Get()

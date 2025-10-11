@@ -16,13 +16,22 @@ export class TasksService {
     private readonly userRepository: Repository<User>,
   ) {
   }
-  async create(createTaskDto: CreateTaskDto): Promise<Task> {
-    const assignee = await this.userRepository.findOne({ where: { _id: new ObjectId(createTaskDto.assigneeId) } });
-    if (!assignee) throw new NotFoundException('Assignee not found');
 
-    const task = this.taskRepository.create(createTaskDto);
 
-    return this.taskRepository.save(task);
+  async create(createTaskDto: CreateTaskDto, _id: string): Promise<any> {
+
+    // const assignee = await this.userRepository.findOne({
+    //   where: {
+    //     _id: new ObjectId(createTaskDto?.assigneeId)
+    //   }
+    // });
+
+    // if (!assignee) throw new NotFoundException('Assignee not found');
+
+    // const task = this.taskRepository.create(createTaskDto);
+
+    // return this.taskRepository.save(task);
+    return createTaskDto
   }
 
   async findAll(): Promise<Task[]> {

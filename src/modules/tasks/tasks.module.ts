@@ -4,9 +4,10 @@ import { TasksController } from './tasks.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Task } from '../../entity/task.entity';
 import { User } from '../../entity/user.entity';
+import { AuthModule } from '../auth/auth.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([User, Task])],
+  imports: [TypeOrmModule.forFeature([User, Task]), AuthModule],
   controllers: [TasksController],
   providers: [TasksService],
 })
