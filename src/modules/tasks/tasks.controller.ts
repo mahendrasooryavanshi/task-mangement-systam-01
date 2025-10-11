@@ -1,30 +1,16 @@
-import { Controller, Get, Post, Patch, Delete, Param, Body, UseGuards, Req } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
 import { TasksService } from './tasks.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { ObjectId } from 'mongodb';
 
-
-
-@UseGuards(JwtAuthGuard)
-@ApiBearerAuth()
 @Controller('tasks')
-
 export class TasksController {
   constructor(private readonly tasksService: TasksService) { }
 
-  @UseGuards(JwtAuthGuard)
-  @ApiBearerAuth()
   @Post()
-  create(@Body() dto: CreateTaskDto, @Req() req: any) {
-    try {
-      const userId = req.user.userId;
-      return this.tasksService.create(dto, userId);
-    } catch (error) {
-      console.error('Error creating task:', error);
-      throw error;
-    }
+  create(@Body() createTaskDto: CreateTaskDto) {
+    return this.tasksService.create(createTaskDto);
   }
 
   @Get()
@@ -32,18 +18,18 @@ export class TasksController {
     return this.tasksService.findAll();
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: number) {
-    return this.tasksService.findOne(id);
-  }
+  // @Get(':id')
+  // findOne(@Param('id') id: ObjectId) {
+  //   return this.tasksService.findOne(id);
+  // }
 
-  @Patch(':id')
-  update(@Param('id') id: number, @Body() dto: UpdateTaskDto) {
-    return this.tasksService.update(id, dto);
-  }
+  // @Patch(':id')
+  // update(@Param('id') id: string, @Body() updateTaskDto: UpdateTaskDto) {
+  //   return this.tasksService.update(+id, updateTaskDto);
+  // }
 
-  @Delete(':id')
-  remove(@Param('id') id: number) {
-    return this.tasksService.remove(id);
-  }
+  // @Delete(':id')
+  // remove(@Param('id') id: string) {
+  //   return this.tasksService.remove(+id);
+  // }
 }

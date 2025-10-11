@@ -1,86 +1,86 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { CreateUserDto, FindUsersQueryDto } from './dto/create-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Role, User } from './entities/user.entity';
-import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
-import * as bcrypt from 'bcrypt';
-import { JwtTokenService } from '../jwt/jwt.service';
-
-
+import { User } from '../../entity/user.entity';
+import * as bcrypt from 'bcrypt'
+import { ObjectId } from 'mongodb';
 @Injectable()
 export class UsersService {
+
   constructor(
     @InjectRepository(User)
-    private usersRepository: Repository<User>,
-    private readonly jwtTokenService: JwtTokenService,
+    private readonly userRepository: Repository<User>,
   ) { }
 
-  async create(createUserDto: CreateUserDto): Promise<any> {
-    // 1. Check if email already exists
-    const existingUser = await this.usersRepository.findOne({
-      where: { email: createUserDto.email },
-    });
+  async create(createUserDto: CreateUserDto) {
 
+    const existingUser = await this.userRepository.findOne({ where: { email: createUserDto.email } });
     if (existingUser) {
-      // Proper NestJS exception
-      throw new BadRequestException(`User with email ${createUserDto.email} already exists`);
+      throw new BadRequestException('Email already registered');
     }
+    createUserDto.password = await bcrypt.hash(createUserDto.password, Number(process.env.SALT_ROUND) ?? 10);
 
+    // Create user entity
+    const user = this.userRepository.create(createUserDto);
 
-    const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
-    createUserDto.password = hashedPassword;
+    // Save user in DB
+    const result = await this.userRepository.save(user);
 
-    if (!createUserDto.role) {
-      createUserDto.role = Role.USER; // default role
-    }
-    // 2. Create user entity
-    const user = this.usersRepository.create(createUserDto);
+    //Remove sensitive data
+    delete result.password;
 
+    return result
+  }
 
-    // 3. Save user
-    const savedUser = await this.usersRepository.save(user);
+  async findAll({ status, search, page = 1, limit = 10 }: FindUsersQueryDto) {
+    const skip = (page - 1) * limit;
+    const where: any = {};
 
-    // 4. Generate JWT tokens
-    const payload = { userId: savedUser.id, email: savedUser.email, role: savedUser.role, username: savedUser.username };
-    const accessToken = this.jwtTokenService.generateAccessToken(payload);
-    const refreshToken = this.jwtTokenService.generateRefreshToken(payload);
-
-    // 5. Return required fields
+    if (status) where.status = status;
+    const [users, total] = await this.userRepository.findAndCount({
+      where: where,
+      take: limit,
+      skip,
+      select: ['_id', 'email', 'firstName', 'lastName', 'status', 'role'],
+      order: { createdAt: 'DESC' },
+    });
     return {
-      id: savedUser.id,
-      email: savedUser.email,
-      role: savedUser.role,
-      accessToken,
-      refreshToken,
+      data: users,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
     };
   }
 
-  async findAll(): Promise<User[]> {
-    return this.usersRepository.find();
+
+  async findOne(id: string): Promise<User> {
+
+    if (!ObjectId.isValid(id)) {
+      throw new BadRequestException('Invalid user ID format');
+    }
+    const user = await this.userRepository.findOne({
+      where: {
+        _id: new ObjectId(id)
+      }
+    });
+
+    if (!user) {
+      throw new NotFoundException(`User with id ${id} not found`);
+    }
+
+    return user;
+
   }
 
-  async findOne(id: number): Promise<User> {
-    const user = await this.usersRepository.findOne({ where: { id } });
-    if (!user) throw new NotFoundException(`User with ID ${id} not found`);
+  async findByEmail(email: string): Promise<User> {
+    const user = await this.userRepository.findOne({ where: { email } });
+    if (!user) throw new NotFoundException(`User with email ${email} not found`);
     return user;
   }
 
-  async update(id: number, updateUserDto: UpdateUserDto): Promise<User> {
-    const user = await this.findOne(id);
-    if (updateUserDto.password) {
-      updateUserDto.password = await bcrypt.hash(updateUserDto.password, 10);
-    }
-    Object.assign(user, updateUserDto);
-    return this.usersRepository.save(user);
-  }
-
-  async remove(id: number): Promise<void> {
-    const user = await this.findOne(id);
-    await this.usersRepository.remove(user);
-  }
-
-  async findByEmail(email: string): Promise<User | undefined> {
-    return this.usersRepository.findOne({ where: { email } });
-  }
 }

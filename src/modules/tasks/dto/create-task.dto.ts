@@ -1,20 +1,18 @@
-import { TaskStatus } from "../entities/task.entity";
-import { IsString, IsNotEmpty, IsOptional, IsEnum, IsInt } from "class-validator";
+import { IsNotEmpty, IsEnum, IsOptional, IsDateString, IsNumber } from 'class-validator';
+import { TaskStatus } from '../../../entity/task.entity';
+
 
 export class CreateTaskDto {
-    @IsString()
     @IsNotEmpty()
     description: string;
 
-    @IsOptional()
-    @IsString()
-    due_date?: string;
+    @IsDateString()
+    dueDate: Date;
+
+    @IsNumber()
+    assigneeId: string;
 
     @IsOptional()
     @IsEnum(TaskStatus)
     status?: TaskStatus;
-
-    @IsOptional()
-    @IsInt()
-    assigneeId?: number;
 }

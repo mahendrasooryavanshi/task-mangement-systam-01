@@ -1,25 +1,17 @@
-import { Controller, Get, Post, Patch, Delete, Param, Body, UseGuards, Req } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
 import { TeamsService } from './teams.service';
-import { AddMemberDto, AddMembersDto, CreateTeamDto } from './dto/create-team.dto';
+import { CreateTeamDto } from './dto/create-team.dto';
 import { UpdateTeamDto } from './dto/update-team.dto';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { ApiTags } from '@nestjs/swagger';
 
-@UseGuards(JwtAuthGuard)
-@ApiBearerAuth()
+@ApiTags('Teams')
 @Controller('teams')
 export class TeamsController {
   constructor(private readonly teamsService: TeamsService) { }
 
   @Post()
-  create(@Body() dto: CreateTeamDto, @Req() req: any) {
-    return this.teamsService.create(dto, req.user.userId);
-  }
-
-  @Post('add-members')
-  async addMembers(@Body() dto: AddMembersDto, @Req() req) {
-    const userId = req.user.userId; // or req.user.sub depending on your JWT strategy
-    return this.teamsService.addMembers(dto, userId);
+  create(@Body() createTeamDto: CreateTeamDto) {
+    return this.teamsService.create(createTeamDto);
   }
 
   @Get()
@@ -27,16 +19,18 @@ export class TeamsController {
     return this.teamsService.findAll();
   }
 
-
   @Get(':id')
-  findOne(@Param('id') id: number) {
-    return this.teamsService.findOne(id);
+  findOne(@Param('id') id: string) {
+    return this.teamsService.findOne(+id);
   }
 
-
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() updateTeamDto: UpdateTeamDto) {
+    return this.teamsService.update(+id, updateTeamDto);
+  }
 
   @Delete(':id')
-  remove(@Param('id') id: number) {
+  remove(@Param('id') id: string) {
     return this.teamsService.remove(+id);
   }
 }
