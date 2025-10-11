@@ -4,6 +4,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
+import { AllExceptionsFilter } from './common/exceptions/exceptions.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -17,6 +18,9 @@ async function bootstrap() {
   }));
   // Global interceptor
   app.useGlobalInterceptors(new ResponseInterceptor());
+
+  // Global Exception Filter (for errors)
+  app.useGlobalFilters(new AllExceptionsFilter());
   // Swagger setup
   const swaggerConfig = new DocumentBuilder()
     .setTitle('My Task Management API')

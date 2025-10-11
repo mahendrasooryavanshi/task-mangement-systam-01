@@ -22,14 +22,14 @@ export class Task {
     @Column({ type: 'timestamp', nullable: true })
     dueDate: Date;
 
-    @ManyToOne(() => User, (user) => user.tasks, { eager: true })
-    assignee: User;
+    @ManyToOne(() => User, (user) => user.tasks, { eager: true, nullable: true })
+    assignee?: User['_id'];
 
     @Column({ nullable: false })
     status: TaskStatus = TaskStatus.PENDING;
 
     @ManyToOne(() => User, { eager: true })
-    createdBy: User;
+    createdBy: User['_id'];
 
     @CreateDateColumn()
     createdAt: Date;

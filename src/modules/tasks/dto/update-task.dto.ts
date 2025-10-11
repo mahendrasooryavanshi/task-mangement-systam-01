@@ -1,16 +1,16 @@
-import { IsOptional, IsEnum, IsDateString } from 'class-validator';
-import { TaskStatus } from '../../../entity/task.entity';
+// import { IsOptional, IsEnum, IsDateString } from 'class-validator';
+// import { TaskStatus } from '../../../entity/task.entity';
 
 
-export class UpdateTaskDto {
-    @IsOptional()
-    description?: string;
+// export class UpdateTaskDto {
+//     @IsOptional()
+//     description?: string;
 
-    @IsOptional()
-    @IsDateString()
-    dueDate?: Date;
+//     @IsOptional()
+//     @IsDateString()
+//     dueDate?: Date;
 
-    @IsOptional()
-    @IsEnum(TaskStatus)
-    status?: TaskStatus;
-}
+//     @IsOptional()
+//     @IsEnum(TaskStatus)
+//     status?: TaskStatus;
+// }

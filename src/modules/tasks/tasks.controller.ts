@@ -1,7 +1,8 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req, Query } from '@nestjs/common';
 import { TasksService } from './tasks.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { TaskStatus } from '../../entity/task.entity';
 
 
 
@@ -13,15 +14,16 @@ export class TasksController {
   @UseGuards(JwtAuthGuard)
   @Post()
   create(@Body() createTaskDto: CreateTaskDto, @Req() req) {
-    console.log('Authorization header:', req.headers.authorization);
-    console.log("req.user", req.user)
-    console.log(createTaskDto, "createTaskDto")
-    return this.tasksService.create(createTaskDto, req.user._id);
+    return this.tasksService.create(createTaskDto, req.user.userId);
   }
 
   @Get()
-  findAll() {
-    return this.tasksService.findAll();
+  async findAll(
+    @Query('status') status?: TaskStatus,
+    @Query('page') page: number = 1,
+    @Query('limit') limit: number = 10,
+  ) {
+    return await this.tasksService.findAll({ status, page, limit });
   }
 
   // @Get(':id')
