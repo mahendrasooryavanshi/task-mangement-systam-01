@@ -9,7 +9,7 @@ export class Team {
     id: ObjectId;
 
     @Column({ type: 'timestamp', nullable: false })
-    name: string;
+    title: string;
 
     @OneToMany(() => TeamMember, (member) => member.team, { cascade: true })
     members: TeamMember[];

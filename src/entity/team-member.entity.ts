@@ -13,7 +13,7 @@ export class TeamMember {
     user: User;
 
     @ManyToOne(() => Team, (team) => team.members)
-    team: Team;
+    team: Team[];
 
     @CreateDateColumn({ type: 'timestamp', nullable: false })
     createdAt: Date;
