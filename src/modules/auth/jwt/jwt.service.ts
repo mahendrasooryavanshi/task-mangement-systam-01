@@ -75,8 +75,8 @@ export class JwtTokenService {
             secret,
             expiresIn: '8h',
         });
-        console.log('Generated access token:', token);
-        console.log('Using secret:', secret);
+        // console.log('Generated access token:', token);
+        // console.log('Using secret:', secret);
         return token;
     }
 
@@ -86,7 +86,7 @@ export class JwtTokenService {
             secret,
             expiresIn: '7d',
         });
-        console.log('Generated refresh token:', token);
+        // console.log('Generated refresh token:', token);
         return token;
     }
 
@@ -94,7 +94,7 @@ export class JwtTokenService {
         const secret = this.getSecret();
         try {
             const payload = this.jwtService.verify(token, { secret });
-            console.log('Access token verified payload:', payload);
+            // console.log('Access token verified payload:', payload);
             return payload;
         } catch (err) {
             console.error('Access token verification error:', err.message);
@@ -106,7 +106,7 @@ export class JwtTokenService {
         const secret = this.getSecret();
         try {
             const payload = this.jwtService.verify(token, { secret });
-            console.log('Refresh token verified payload:', payload);
+            // console.log('Refresh token verified payload:', payload);
             return payload;
         } catch (err) {
             console.error('Refresh token verification error:', err.message);

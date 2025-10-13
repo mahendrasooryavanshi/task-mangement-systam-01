@@ -1,35 +1,49 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, ObjectIdColumn, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, BeforeInsert } from 'typeorm';
+import {
+    Entity,
+    ObjectIdColumn,
+    ManyToOne,
+    CreateDateColumn,
+    UpdateDateColumn,
+    DeleteDateColumn,
+    BeforeInsert,
+    Column,
+} from 'typeorm';
 import { User } from './user.entity';
 import { Team } from './team.entity';
 import { ObjectId } from 'mongodb';
 
-
-@Entity()
+@Entity('team_members')
 export class TeamMember {
     @ObjectIdColumn()
     _id: ObjectId;
 
-    @ManyToOne(() => User, { eager: true })
-    user: User;
+    @Column()
+    memberId: string;
 
-    @ManyToOne(() => Team, (team) => team.members)
-    team: Team[];
+    @Column()
+    teamId: string;
 
-    @CreateDateColumn({ type: 'timestamp', nullable: false })
+    @Column({ default: false })
+    isAdmin: boolean;
+
+    @CreateDateColumn()
     createdAt: Date;
 
-    @UpdateDateColumn({ type: 'timestamp', nullable: false })
+    @UpdateDateColumn()
     updatedAt: Date;
 
-    @DeleteDateColumn({ type: 'timestamp', nullable: true })
+    @DeleteDateColumn()
     deletedAt?: Date;
 
-    // Optional: automatically set createdAt if missing (useful for MongoDB)
     @BeforeInsert()
     setTimestamps() {
         const now = new Date();
         this.createdAt = this.createdAt || now;
         this.updatedAt = this.updatedAt || now;
     }
+    @ManyToOne(() => Team, (team) => team.members)
+    team: Team;
 
+    @ManyToOne(() => User, (user) => user.teamMemberships)
+    user: User;
 }

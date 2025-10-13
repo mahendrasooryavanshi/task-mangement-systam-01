@@ -1,10 +1,10 @@
-import { IsString, IsNotEmpty, IsOptional, IsArray } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsArray, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class CreateTeamMemberDto {
     @IsString()
     @IsNotEmpty()
-    userId: string; // MongoDB ObjectId of the user
+    userId: string;
 }
 
 export class CreateTeamDto {
@@ -14,6 +14,20 @@ export class CreateTeamDto {
 
     @IsOptional()
     @IsArray()
-    @Type(() => CreateTeamMemberDto)
-    members?: CreateTeamMemberDto[];
+    @IsString({ each: true })
+    members?: string[];
+}
+
+// team-member.dto.ts
+export class TeamMemberDto {
+    userId: string;
+    userName: string;
+    isAdmin: boolean;
+}
+
+export class TeamDto {
+    _id: string;
+    title: string;
+    members: TeamMemberDto[];
+    isAdmin?: boolean;
 }

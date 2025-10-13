@@ -1,8 +1,9 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req, Query, Put } from '@nestjs/common';
 import { TasksService } from './tasks.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { TaskStatus } from '../../entity/task.entity';
+import { UpdateTaskDto } from './dto/update-task.dto';
 
 
 
@@ -25,9 +26,18 @@ export class TasksController {
     return await this.tasksService.findAll({ status, page, limit });
   }
 
-  // @Get(':id')
-  // findOne(@Param('id') id: ObjectId) {
-  //   return this.tasksService.findOne(id);
-  // }
+  @Get(':id')
+  async findOne(@Param('id') id: string) {
+    return await this.tasksService.findOne(id);
+  }
 
+  @Put(':id')
+  async update(@Body() updateTaskDto: UpdateTaskDto, @Param('id') id: string) {
+    return await this.tasksService.update(updateTaskDto, id)
+  }
+
+  @Delete(':id')
+  async delete(@Param('id') id: string) {
+    return await this.tasksService.delete(id)
+  }
 }

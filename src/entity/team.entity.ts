@@ -1,34 +1,77 @@
-import { Entity, PrimaryGeneratedColumn, Column, OneToMany, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, BeforeInsert, ObjectIdColumn } from 'typeorm';
+// import {
+//     Entity,
+//     ObjectIdColumn,
+//     Column,
+//     OneToMany,
+//     CreateDateColumn,
+//     UpdateDateColumn,
+//     DeleteDateColumn,
+//     BeforeInsert,
+// } from 'typeorm';
+// import { TeamMember } from './team-member.entity';
+// import { ObjectId } from 'mongodb';
+
+// @Entity('teams')
+// export class Team {
+//     @ObjectIdColumn()
+//     _id: ObjectId;
+
+//     @Column()
+//     title: string;
+
+//     @OneToMany(() => TeamMember, (member) => member.team, { cascade: true })
+//     members: TeamMember[];
+
+//     @CreateDateColumn()
+//     createdAt: Date;
+
+//     @UpdateDateColumn()
+//     updatedAt: Date;
+
+//     @DeleteDateColumn()
+//     deletedAt?: Date;
+
+//     @BeforeInsert()
+//     setTimestamps() {
+//         const now = new Date();
+//         this.createdAt = this.createdAt || now;
+//         this.updatedAt = this.updatedAt || now;
+//     }
+// }
+
+import {
+    Entity,
+    ObjectIdColumn,
+    Column,
+    OneToMany,
+    CreateDateColumn,
+    UpdateDateColumn,
+    DeleteDateColumn,
+} from 'typeorm';
 import { TeamMember } from './team-member.entity';
 import { ObjectId } from 'mongodb';
-// import { TeamMember } from './team-member.entity';
 
-@Entity()
+@Entity('teams')
 export class Team {
     @ObjectIdColumn()
-    id: ObjectId;
+    _id: ObjectId;
 
-    @Column({ type: 'timestamp', nullable: false })
+    @Column()
     title: string;
 
-    @OneToMany(() => TeamMember, (member) => member.team, { cascade: true })
-    members: TeamMember[];
+    // ✅ Store array of member ObjectId strings
+    @Column({ type: 'array', default: [] })
+    memberIds: string[];
 
-    @CreateDateColumn({ type: 'timestamp', nullable: true })
+    @OneToMany(() => TeamMember, (member) => member.team, { cascade: true })
+    members: TeamMember;
+
+    @CreateDateColumn()
     createdAt: Date;
 
-    @UpdateDateColumn({ type: 'timestamp', nullable: true })
+    @UpdateDateColumn()
     updatedAt: Date;
 
-    @DeleteDateColumn({ type: 'timestamp', nullable: true })
+    @DeleteDateColumn()
     deletedAt?: Date;
-
-    // Optional: automatically set createdAt if missing (useful for MongoDB)
-    @BeforeInsert()
-    setTimestamps() {
-        const now = new Date();
-        this.createdAt = this.createdAt || now;
-        this.updatedAt = this.updatedAt || now;
-    }
-
 }

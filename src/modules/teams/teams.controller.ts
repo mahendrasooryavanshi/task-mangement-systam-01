@@ -1,8 +1,8 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req, Query, Put } from '@nestjs/common';
 import { TeamsService } from './teams.service';
 import { CreateTeamDto } from './dto/create-team.dto';
-import { UpdateTeamDto } from './dto/update-team.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { UpdateTeamDto } from './dto/update-team.dto';
 
 @UseGuards(JwtAuthGuard)
 @Controller('teams')
@@ -10,27 +10,35 @@ export class TeamsController {
   constructor(private readonly teamsService: TeamsService) { }
 
   @Post()
-  create(@Body() createTeamDto: CreateTeamDto) {
-    return this.teamsService.create(createTeamDto);
+  async create(@Body() createTeamDto: CreateTeamDto, @Req() req) {
+    return await this.teamsService.create(createTeamDto, req.user.userId);
   }
 
   @Get()
-  findAll() {
-    return this.teamsService.findAll();
+  async findAll(
+    @Query('page') page: number,
+    @Query('limit') limit: number,
+    @Query('order') order: 'ASC' | 'DESC',
+  ) {
+    return this.teamsService.findAll(page, limit, order);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.teamsService.findOne(+id);
+  async findOne(
+    @Param('id') id: string
+  ) {
+    return this.teamsService.findOne(id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateTeamDto: UpdateTeamDto) {
-    return this.teamsService.update(+id, updateTeamDto);
+  @Put(':id')
+  async update(
+    @Param('id') id: string,
+    @Body() updateTeamDto: UpdateTeamDto,
+    @Req() req
+  ) {
+    console.log(updateTeamDto, ">>>>>>>>>>>>>> update team")
+    return await this.teamsService.updateTeam(id, updateTeamDto, req.user.userId);
+
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.teamsService.remove(+id);
-  }
 }

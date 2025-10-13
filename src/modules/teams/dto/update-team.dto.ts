@@ -1,4 +1,14 @@
-import { PartialType } from '@nestjs/swagger';
-import { CreateTeamDto } from './create-team.dto';
+import { IsOptional, IsString, IsArray, ArrayNotEmpty } from 'class-validator';
 
-export class UpdateTeamDto extends PartialType(CreateTeamDto) {}
+
+export class UpdateTeamDto {
+    @IsOptional()
+    @IsString()
+    title?: string;
+
+    @IsOptional()
+    @IsArray()
+    @IsString({ each: true })
+    members?: string[];
+
+}

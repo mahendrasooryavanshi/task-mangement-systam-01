@@ -7,7 +7,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
             type: 'mongodb',
             host: 'localhost',
             port: 27017,
-            database: 'taskdb',
+            database: 'new01db',
             autoLoadEntities: true,
             // useUnifiedTopology: true,
         }),

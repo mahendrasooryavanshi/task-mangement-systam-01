@@ -1,6 +1,7 @@
 import { ObjectId } from "mongodb";
-import { Entity, Column, ObjectIdColumn, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, BeforeInsert, OneToMany } from "typeorm"
+import { Entity, Column, ObjectIdColumn, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, BeforeInsert, OneToMany, ManyToOne } from "typeorm"
 import { Task } from "./task.entity";
+import { TeamMember } from "./team-member.entity";
 
 export enum UserRole {
     ADMIN = 'admin',
@@ -55,5 +56,8 @@ export class User {
         this.createdAt = this.createdAt || now;
         this.updatedAt = this.updatedAt || now;
     }
+
+    @OneToMany(() => TeamMember, (member) => member.user)
+    teamMemberships: TeamMember[];
 }
 
